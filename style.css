@@ -186,15 +186,19 @@ label b { color: var(--text); }
 .chart-tip i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: .4rem; vertical-align: middle; }
 .chart-tip b { font-weight: 600; }
 .chart-tip .tt-note { color: var(--warn); }
-.legend { position: absolute; top: 4px; left: 64px; display: flex; gap: 1rem; font-size: .8rem; color: var(--muted); pointer-events: none; }
+/* Achsauswahl über dem Diagramm: links über der linken, rechts über der rechten Achse */
+.chart-axes { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; margin-bottom: .15rem; }
+.axis-sel { gap: .4rem; }
+.axis-sel select { font-size: .85rem; font-weight: 600; padding: .25rem .4rem; color: var(--axis-color, var(--text)); border-color: color-mix(in srgb, var(--axis-color, var(--border)) 45%, var(--border)); }
+.axis-sel select option { color: var(--text); font-weight: 400; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem; font-size: .8rem; color: var(--muted); flex: 1; min-width: 0; }
 .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: .35rem; }
 .mfoot { display: flex; justify-content: flex-end; padding-top: .4rem; }
 .small-btn { padding: .2rem .6rem; font-size: .8rem; }
 @media (max-width: 700px) {
   .tgroup { border-left: none; padding: 0; width: 100%; }
-  .legend { position: static; flex-wrap: wrap; gap: .25rem 1rem; margin-bottom: .25rem; }
-  .chart-wrap { height: auto; display: flex; flex-direction: column; }
-  .legend { order: -1; }
+  .chart-wrap { height: auto; }
+  .chart-axes .legend { order: 3; flex-basis: 100%; justify-content: flex-start; }
   #chart { height: 300px; }
 }
 

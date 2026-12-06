@@ -152,7 +152,7 @@ Recording always runs, also between tests. Tests are sections within it.
 
 **View**
 - *Data*: **Live** (ongoing recording) or a captured test.
-- *Left / Right*: which quantity is shown on which axis (right axis optional).
+- **Quantity per axis:** above the chart, on the left above the left axis and on the right above the right axis – text and border in the colour of the curve. The right axis is optional (–).
 - *Window*: visible time range in the live view – 1, 5, 10, 15, 30 min, 1 h, 2 h or all.
 - **Hover over the chart** to see the time, values and load state at that point.
 

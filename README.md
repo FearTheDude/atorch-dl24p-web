@@ -152,7 +152,7 @@ Die Aufzeichnung läuft immer mit, auch zwischen den Tests. Tests sind Abschnitt
 
 **Anzeige**
 - *Daten*: **Live** (laufende Aufzeichnung) oder ein erfasster Test.
-- *Links / Rechts*: welche Messgröße auf welcher Achse gezeigt wird (rechts optional).
+- **Messgröße je Achse:** über dem Diagramm, links über der linken und rechts über der rechten Achse – Schrift und Rahmen in der Farbe der Kurve. Rechts ist optional (–).
 - *Fenster*: sichtbarer Zeitraum in der Live-Ansicht – 1, 5, 10, 15, 30 min, 1 h, 2 h oder alles.
 - **Mit der Maus über das Diagramm fahren** zeigt Uhrzeit, Werte und Laststatus an dieser Stelle.
 

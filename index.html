@@ -81,8 +81,6 @@
         <div class="tgroup">
           <span class="tlabel" data-i18n="chart.view">Anzeige</span>
           <label><span data-i18n="chart.source">Daten</span> <select id="chartSource"></select></label>
-          <label><span data-i18n="chart.left">Links</span> <select id="chartLeft"></select></label>
-          <label><span data-i18n="chart.right">Rechts</span> <select id="chartRight"></select></label>
           <label><span data-i18n="chart.window">Fenster</span>
             <select id="chartWindow">
               <option value="60">1 min</option>
@@ -119,9 +117,14 @@
           <button id="btnChartPng">PNG</button>
         </div>
       </div>
+      <!-- Messgröße je Achse: direkt über der jeweiligen Achse -->
+      <div class="chart-axes">
+        <label class="axis-sel axis-left"><select id="chartLeft" data-i18n-title="chart.axisLeft" data-i18n-aria-label="chart.axisLeft"></select></label>
+        <div class="legend" id="chartLegend"></div>
+        <label class="axis-sel axis-right"><select id="chartRight" data-i18n-title="chart.axisRight" data-i18n-aria-label="chart.axisRight"></select></label>
+      </div>
       <div class="chart-wrap">
         <canvas id="chart"></canvas>
-        <div class="legend" id="chartLegend"></div>
         <div class="chart-tip" id="chartTip" hidden></div>
       </div>
       <!-- Kenndaten des im Verlauf gewählten Tests -->

@@ -1497,19 +1497,19 @@
     const view = chartView();
     const { data, t0: v0, t1: v1, ref } = view;
 
-    const pad = { l: 60, r: rightKey ? 60 : 16, t: 28, b: 28 }; // oben Platz für die Legende
+    const pad = { l: 60, r: rightKey ? 60 : 16, t: 12, b: 28 };
     const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
     const muted = cssVar('--muted'), grid = cssVar('--grid');
     ctx.font = '11px system-ui, sans-serif';
 
+    // Achsauswahl in der Farbe der jeweiligen Kurve
+    [['chartLeft', leftKey], ['chartRight', rightKey]].forEach(([id, k]) => {
+      const lab = $(id).parentElement;
+      lab.style.setProperty('--axis-color', k ? cssVar(SERIES[k].color) : '');
+      lab.classList.toggle('empty', !k);
+    });
     const leg = $('chartLegend');
     leg.innerHTML = '';
-    [leftKey, rightKey].filter(Boolean).forEach((k, i) => {
-      const s = SERIES[k];
-      const span = document.createElement('span');
-      span.innerHTML = `<i style="background:${cssVar(s.color)}"></i>${legendText(k, i)}`;
-      leg.appendChild(span);
-    });
     otpSensors().forEach((sn) => {
       const span = document.createElement('span');
       span.title = t(sn === 'MOS' ? 'chart.otpPauseTitle' : 'chart.otpAbortTitle');
