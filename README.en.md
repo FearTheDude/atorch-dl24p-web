@@ -7,6 +7,8 @@ It shows all measurements live, records them and configures the device – no in
 
 The interface is available in **German** and **English** (selector in the top right corner).
 
+![DL24P Console connected to a DL24 during a discharge test: live readings, voltage and MOS temperature history, controls](docs/screenshot.png)
+
 ---
 
 ## Contents
@@ -25,6 +27,7 @@ The interface is available in **German** and **English** (selector in the top ri
 - [Troubleshooting](#troubleshooting)
 - [Known limitations](#known-limitations)
 - [For developers](#for-developers)
+- [Links](#links)
 - [Author and contact](#author-and-contact)
 - [License](#license)
 
@@ -35,7 +38,7 @@ The interface is available in **German** and **English** (selector in the top ri
 | | |
 |---|---|
 | **Device** | Atorch DL24P with USB port (identifies as USB HID 0483:5750) |
-| **Browser** | **Google Chrome** or **Microsoft Edge** on a desktop computer (Windows, macOS, Linux). Firefox and Safari do not support WebHID. |
+| **Browser** | **Google Chrome** or **Microsoft Edge** on a desktop computer (Windows, macOS, Linux). Firefox and Safari do not support WebHID ([browser support for WebHID](https://caniuse.com/webhid)). |
 | **Software** | None. BW150 is not needed and must be **closed** while using the console. |
 
 All data stays on your computer (saved in the browser). The page does not send anything to the internet.
@@ -262,9 +265,28 @@ For unclear problems, expand the **Log** and use **Copy** to put it on the clipb
 node tools/check-i18n.js
 ```
 
+## Links
+
+**Buy the device** (affiliate links\*)
+
+- [Atorch DL24P on AliExpress](https://s.click.aliexpress.com/e/_c4UaW23F)
+- [Atorch DL24P on Amazon](https://link.amazon/B0iF2Nmqd)
+
+**Manufacturer**
+
+- [Manufacturer's product page](http://en.atorch.cn/ProDetail.aspx?ProID=13) (page in English, product details only as images in Chinese)
+- [User manual (English, PDF)](http://en.atorch.cn/upload/20241224153104.pdf)
+- [Manufacturer firmware and software (English)](http://en.atorch.cn/NewsDetail.aspx?ID=87)
+
+**Browser**
+
+- [Browser support for WebHID (caniuse.com)](https://caniuse.com/webhid)
+
+\* Affiliate links: if you buy through one of these links, I receive a small commission. The price stays the same for you.
+
 ## Author and contact
 
-**Bernhard Kroll** · BeKroNet IT-Service · [bekronet.de](https://bekronet.de)
+**BeKroNet IT-Service** · [bekronet.de](https://bekronet.de)
 
 For questions, bug reports and commercial licensing, please use the contact options on [bekronet.de](https://bekronet.de).
 
