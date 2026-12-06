@@ -172,6 +172,18 @@
         ]);
         return { records: records || [], tests: tests || [], pauseSpans: pauseSpans || [], session: session || {} };
       },
+      /** Messpunkte in den Zeitabschnitten [[von, bis], …] löschen (auch noch nicht gesicherte). */
+      async removeParts(parts) {
+        queue = queue.filter((r) => !parts.some(([a, b]) => r.t >= a && r.t <= b));
+        dirty = true;
+        if (!db) return;
+        try {
+          const tx = db.transaction(['records'], 'readwrite');
+          const rs = tx.objectStore('records');
+          parts.forEach(([a, b]) => rs.delete(IDBKeyRange.bound(a, b)));
+          await done(tx);
+        } catch (e) { log(t('log.storeFailed', { msg: e.message || e }), 'err'); }
+      },
       async clear() {
         queue = [];
         dirty = false;
@@ -272,7 +284,7 @@
 
   async function disconnect() {
     stopPolling();
-    finishTest(t('reason.disconnected'));
+    finishTest(R('reason.disconnected'));
     if (state.demo) {
       state.demo.stop();
       state.demo = null;
@@ -292,7 +304,7 @@
       if (e.device === state.dev) {
         log(t('log.unplugged'), 'err');
         stopPolling();
-        finishTest(t('reason.unplugged'));
+        finishTest(R('reason.unplugged'));
         state.dev.removeEventListener('inputreport', onInputReport);
         state.dev = null;
         setStatus('', 'status.disconnected');
@@ -382,7 +394,7 @@
     state.settings = null;
     state.modeCode = null;
     state.load = null;
-    if (state.test) finishTest(t('reason.newConnection'));
+    if (state.test) finishTest(R('reason.newConnection'));
     state.ambiguousEnd = null;
     state.lastSettingsLog = null;
     state.lastRawSettings = null;
@@ -528,11 +540,11 @@
           resumed = true;
         } else {
           log(tr('log.loadOn', { at }), 'rx');
-          if (t) finishTest(tr('reason.restarted'));
+          if (t) finishTest(R('reason.restarted'));
         }
       } else if (recent(state.stopSentAt)) {
         log(tr('log.loadOff', { at }), 'rx');
-        finishTest(tr('reason.stopped'));
+        finishTest(R('reason.stopped'));
       } else {
         // Zuerst bekannte Endbedingungen prüfen: Läuft das Zeitlimit ab, während der MOSFET heiß ist,
         // ist das ein Testende und keine Übertemperatur-Pause.
@@ -543,7 +555,7 @@
         if (ext) {
           log(tr('log.otpExt', { temp: fmt(ext.temp, 1), limit: fmt(ext.limit, 0) }), 'err');
           state.pauseSpans.push({ from: now, to: now, sensor: 'EXT', abort: true });
-          finishTest(tr('reason.otpExt'));
+          finishTest(R('reason.otpExt'));
           // War gleichzeitig der MOSFET heiß und startet das Gerät gleich wieder, war es doch OTP MOS
           if (hot && t) state.ambiguousEnd = { test: t, at: now, hot };
         } else if (hot && t && !known) {
@@ -553,7 +565,7 @@
           if (state.maxCurrentWhileOn < 0.001) {
             log(tr('log.noCurrent'), 'info');
           }
-          finishTest(known || tr('reason.byDevice'));
+          finishTest(known || R('reason.byDevice'));
           // Zeitlimit fast erreicht UND heiß: nicht eindeutig. Startet das Gerät gleich von selbst
           // wieder, war es doch eine Übertemperatur-Pause (siehe reviveTest).
           if (known && hot && t) state.ambiguousEnd = { test: t, at: now, hot };
@@ -633,13 +645,13 @@
   /** Abschaltspannung oder Zeitlimit als Grund für ein Last-AUS vom Gerät; sonst null. */
   function knownStopReason(d) {
     const s = state.settings;
-    if (s && s.cutoff > 0 && d.voltage <= s.cutoff + 0.05) return t('reason.cutoff', { v: fmt(s.cutoff, 2) });
+    if (s && s.cutoff > 0 && d.voltage <= s.cutoff + 0.05) return R('reason.cutoff', { v: s.cutoff });
     const limit = s ? s.hours * 3600 + s.minutes * 60 : 0;
     const test = state.test;
     if (limit && test) {
       // Toleranz: Abfrageintervall plus Ungenauigkeit je Pause (Beginn/Ende nur im Abfragetakt bekannt)
       const tol = 2 + Math.ceil(pollInterval() / 1000) * (1 + test.pauses.length);
-      if (activeSec(test, Date.now()) >= limit - tol) return t('reason.timeLimit');
+      if (activeSec(test, Date.now()) >= limit - tol) return R('reason.timeLimit');
     }
     return null;
   }
@@ -664,7 +676,7 @@
     const limit = dev && (test.pause.sensor === 'MOS' ? dev.overTempMos : dev.overTempExt);
     if (limit && d[test.pause.key] < limit - 18 && Date.now() - test.pause.from > 30000) {
       log(t('log.stalePause', { sensor: test.pause.sensor, temp: fmt(d[test.pause.key], 1) }), 'err');
-      finishTest(t('reason.byDevice'));
+      finishTest(R('reason.byDevice'));
     }
   }
 
@@ -690,7 +702,17 @@
     log(t('log.resumed', { sensor: p.sensor, temp: fmt(p.tempTo, 1), dur: fmtClock(Math.round((now - p.from) / 1000)) }), 'rx');
   }
 
-  /** reason: bereits übersetzter Grund (reason.*) */
+  /** Grund für ein Testende: Schlüssel und Parameter, übersetzt erst bei der Anzeige (Sprachwechsel). */
+  function R(key, params) { return { key, params }; }
+  function reasonText(r) {
+    if (!r) return '';
+    if (typeof r === 'string') return r; // ältere Sicherungen
+    const p = { ...(r.params || {}) };
+    if (typeof p.v === 'number') p.v = fmt(p.v, 2);
+    return t(r.key, p);
+  }
+
+  /** reason: Grund als R('reason.…') */
   function finishTest(reason) {
     const test = state.test;
     if (!test) return;
@@ -698,7 +720,7 @@
     if (test.pause) { test.pause.to = now; closeSpan(now); test.pause = null; }
     state.test = null;
     const total = Math.round((now - test.startAt) / 1000);
-    let msg = t('log.testEnd', { reason, total: fmtClock(total) });
+    let msg = t('log.testEnd', { reason: reasonText(reason), total: fmtClock(total) });
     if (test.pauses.length) {
       msg += t('log.testEndPauses', {
         active: fmtClock(activeSec(test, now)),
@@ -729,7 +751,7 @@
   /** Testdatensatz abschließen, dessen Ende die Konsole nicht beobachtet hat. */
   function closeUnobserved(r, at) {
     r.endAt = at;
-    r.reason = t('reason.interrupted');
+    r.reason = R('reason.interrupted');
     store.touch();
   }
 
@@ -896,6 +918,7 @@
     sel.innerHTML = opts.join('');
     sel.value = [...sel.options].some((o) => o.value === cur) ? cur : 'live';
     $('chartWindow').disabled = sel.value !== 'live';
+    renderClearButton();
   }
 
   function renderTestInfo() {
@@ -916,7 +939,7 @@
       [t('test.start'), when(r.startAt)],
       [t('test.end'), r.endAt ? when(r.endAt) : '–'],
       [t('test.duration'), fmtClock(testDurSec(r)) + (pauses ? ` <small>${t('test.activeOf', { active: fmtClock(live ? activeSec(live, Date.now()) : r.activeSec) })}</small>` : '')],
-      [t('test.reason'), r.reason || (testRunning(r) ? t('test.running') : '–')],
+      [t('test.reason'), reasonText(r.reason) || (testRunning(r) ? t('test.running') : '–')],
       [t('test.mode'), r.mode ? `${r.mode} ${fmt(r.setpoint, 3)} ${r.unit}` : '–'],
       [t('test.stops'), `${r.cutoff != null ? fmt(r.cutoff, 2) + ' V' : '–'} · ${r.limitMin ? `${pad2(Math.floor(r.limitMin / 60))}:${pad2(r.limitMin % 60)} h` : t('control.timeOff')}`],
       [t('test.capacity'), `${fmt(cap, 1)} mAh`],
@@ -1711,7 +1734,7 @@
     c.fillStyle = cssVar('--muted');
     c.font = '12px system-ui, sans-serif';
     if (test) {
-      const parts = [testResult(test), test.mode ? `${test.mode} ${fmt(test.setpoint, 3)} ${test.unit}` : '', test.reason || t('test.running')];
+      const parts = [testResult(test), test.mode ? `${test.mode} ${fmt(test.setpoint, 3)} ${test.unit}` : '', reasonText(test.reason) || t('test.running')];
       c.fillText(parts.filter(Boolean).join(' · '), 12, 44);
     }
     c.textAlign = 'right';
@@ -1788,7 +1811,7 @@
         [t('test.start'), new Date(test.startAt).toISOString()],
         [t('test.end'), test.endAt ? new Date(test.endAt).toISOString() : ''],
         [t('test.duration'), fmtClock(testDurSec(test))],
-        [t('test.reason'), test.reason || t('test.running')],
+        [t('test.reason'), reasonText(test.reason) || t('test.running')],
         [t('test.mode'), test.mode ? `${test.mode} ${num(test.setpoint, 3)} ${test.unit}` : ''],
         [t('test.capacity') + ' (mAh)', num(cap, 1)],
         [t('test.energy') + ' (Wh)', num(en, 3)],
@@ -1823,7 +1846,7 @@
     else if (state.test && state.test.pause) {
       // Last ist schon aus; Stopp soll den automatischen Neustart nach dem Abkühlen verhindern
       send(P.build.loadOff(), t('tx.stopPause'));
-      finishTest(t('reason.stoppedInPause'));
+      finishTest(R('reason.stoppedInPause'));
       updateToggle();
       renderTimer();
     } else startTest();
@@ -1892,20 +1915,9 @@
     if (state.test && state.test.rec === r) $('testName').value = r.name;
     fillSourceSelect();
   });
-  $('btnTestDelete').addEventListener('click', () => {
-    const r = selectedTest();
-    if (!r) return;
-    if (testRunning(r)) { log(t('test.deleteRunning'), 'err'); return; }
-    if (!confirm(t('test.confirmDelete', { label: testLabel(r) }))) return;
-    state.tests = state.tests.filter((x) => x !== r);
-    store.touch();
-    $('chartSource').value = 'live';
-    fillSourceSelect();
-    renderTestInfo();
-    drawChart();
-  });
   $('chartSource').addEventListener('change', () => {
     $('chartWindow').disabled = $('chartSource').value !== 'live';
+    renderClearButton();
     renderTestInfo();
     drawChart();
   });
@@ -1980,13 +1992,64 @@
     renderPauseButton();
   });
   $('btnExport').addEventListener('click', exportCsv);
-  $('btnClear').addEventListener('click', () => {
-    if (state.records.length && !confirm(t('chart.confirmClear'))) return;
+  // ---------- Löschen: je nach Auswahl unter „Daten“ ein Test (mit Messpunkten) oder alles ----------
+  /** Zeitabschnitte eines Tests, die keinem anderen Test gehören (Vor-/Nachlauf können sich überschneiden). */
+  function exclusiveParts(r) {
+    const { from, end } = testRange(r);
+    let parts = [[from, end]];
+    state.tests.filter((x) => x !== r).forEach((o) => {
+      const { from: a, end: b } = testRange(o);
+      parts = parts.flatMap(([p, q]) => {
+        if (b < p || a > q) return [[p, q]];
+        const out = [];
+        if (a > p) out.push([p, a - 1]);
+        if (b < q) out.push([b + 1, q]);
+        return out;
+      });
+    });
+    return parts;
+  }
+  const inParts = (tm, parts) => parts.some(([a, b]) => tm >= a && tm <= b);
+
+  function renderClearButton() {
+    const r = selectedTest();
+    const btn = $('btnClear');
+    const label = !r ? t('chart.clearAll') : testRunning(r) ? t('chart.clearRunning') : t('chart.clearTest', { label: testLabel(r) });
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+    btn.disabled = !!(r && testRunning(r));
+  }
+
+  function deleteTest(r) {
+    if (testRunning(r)) return;
+    const parts = exclusiveParts(r);
+    const n = state.records.reduce((k, x) => k + (inParts(x.t, parts) ? 1 : 0), 0);
+    if (!confirm(t('test.confirmDelete', { label: testLabel(r), points: t('chart.pointsWith', { n }) }))) return;
+    state.records = state.records.filter((x) => !inParts(x.t, parts));
+    state.pauseSpans = state.pauseSpans.filter((sp) => sp.to == null || !inParts(sp.from, parts));
+    state.tests = state.tests.filter((x) => x !== r);
+    store.removeParts(parts);
+    log(t('log.testDeleted', { label: testLabel(r), points: t('chart.pointsWith', { n }) }));
+    $('chartSource').value = 'live';
+    fillSourceSelect();
+  }
+
+  function clearAll() {
+    const kept = state.tests.filter((r) => testRunning(r));
+    const nTests = state.tests.length - kept.length;
+    if ((state.records.length || nTests) && !confirm(t('chart.confirmClear', { points: t('chart.points', { n: state.records.length }), tests: t('log.restoredTests', { n: nTests }) }))) return;
     state.records = [];
     state.pauseSpans = state.pauseSpans.filter((sp) => sp.to == null);
-    state.tests = state.tests.filter((r) => testRunning(r));
+    state.tests = kept;
+    if (!kept.length) state.testSeq = 0; // Nummerierung beginnt wieder bei 1
     store.clear().then(() => store.touch());
+    log(t('log.clearedAll'));
     fillSourceSelect();
+  }
+
+  $('btnClear').addEventListener('click', () => {
+    const r = selectedTest();
+    if (r) deleteTest(r); else clearAll();
     renderTestInfo();
     renderRecCount();
     drawChart();

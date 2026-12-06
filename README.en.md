@@ -151,15 +151,19 @@ During an OTP MOS pause:
 Recording always runs, also between tests. Tests are sections within it.
 
 **View**
-- *Data*: **Live** (ongoing recording) or a captured test.
+- *Data*: **All** (the entire ongoing recording) or a captured test.
 - **Quantity per axis:** above the chart, on the left above the left axis and on the right above the right axis – text and border in the colour of the curve. The right axis is optional (–).
-- *Window*: visible time range in the live view – 1, 5, 10, 15, 30 min, 1 h, 2 h or all.
+- *Window*: visible time range for *All* – 1, 5, 10, 15, 30 min, 1 h, 2 h or all.
 - **Hover over the chart** to see the time, values and load state at that point.
 
 **Recording**
 - *Interval*: how often the values are polled (0.25 s to 60 s). The setting is stored in the browser.
 - **Pause** stops recording (live values keep updating).
-- The **trash can** clears the recording and the finished tests in the browser; the device is not changed.
+- The **trash can** deletes what is selected under *Data*:
+  - with **All**: all data points and all finished tests,
+  - with a **test**: this test with its data points (lead-in to lead-out). Data points that also belong to another test are kept. A running test cannot be deleted.
+
+  The copy saved in the browser is deleted as well; the device is not changed. The confirmation shows the number of data points.
 
 **Saved in the browser:** data points and tests are saved in the browser every 5 seconds (IndexedDB) and restored automatically the next time you open the page – also after a reload, crash or closing. At most the last few seconds are lost.
 
@@ -180,7 +184,7 @@ With *Capture test* enabled, every test becomes a separate entry. Select it in t
 
 - The chart shows the whole test including lead-in and lead-out. The x-axis counts from the test start (−30s … +1h05); start and end are marked with dashed lines.
 - Below it are the **key figures**: start, end, duration (with pauses also the time with load), reason for the end, mode and setpoint, cutoff voltage and time limit, **capacity and energy**, voltage (rest → start → end), recovery after the lead-out, max. temperatures, OTP pauses and whether the counters were zeroed.
-- You can change the **name** there afterwards; the **trash can** deletes the test (the measurements stay in the recording).
+- You can change the **name** there afterwards. To delete the test, select it and click the **trash can** under *Recording*.
 - **CSV** and **PNG** then export only this test, e.g. `dl24p_test3-battery-18650-3_….csv`.
 
 ## Device settings

@@ -151,15 +151,19 @@ Während einer OTP-MOS-Pause:
 Die Aufzeichnung läuft immer mit, auch zwischen den Tests. Tests sind Abschnitte darin.
 
 **Anzeige**
-- *Daten*: **Live** (laufende Aufzeichnung) oder ein erfasster Test.
+- *Daten*: **Alle** (die gesamte laufende Aufzeichnung) oder ein erfasster Test.
 - **Messgröße je Achse:** über dem Diagramm, links über der linken und rechts über der rechten Achse – Schrift und Rahmen in der Farbe der Kurve. Rechts ist optional (–).
-- *Fenster*: sichtbarer Zeitraum in der Live-Ansicht – 1, 5, 10, 15, 30 min, 1 h, 2 h oder alles.
+- *Fenster*: sichtbarer Zeitraum bei *Alle* – 1, 5, 10, 15, 30 min, 1 h, 2 h oder alles.
 - **Mit der Maus über das Diagramm fahren** zeigt Uhrzeit, Werte und Laststatus an dieser Stelle.
 
 **Aufzeichnung**
 - *Intervall*: wie oft die Messwerte abgefragt werden (0,25 s bis 60 s). Die Einstellung wird im Browser gespeichert.
 - **Pause** hält die Aufzeichnung an (die Live-Werte laufen weiter).
-- **Mülleimer** leert die Aufzeichnung und die abgeschlossenen Tests im Browser; das Gerät bleibt unverändert.
+- **Mülleimer** löscht, was unter *Daten* gewählt ist:
+  - bei **Alle**: alle Messpunkte und alle abgeschlossenen Tests,
+  - bei einem **Test**: diesen Test mit seinen Messpunkten (Vor- bis Nachlauf). Messpunkte, die zugleich zu einem anderen Test gehören, bleiben erhalten. Ein laufender Test lässt sich nicht löschen.
+
+  Gelöscht wird jeweils auch die Sicherung im Browser; das Gerät bleibt unverändert. Die Rückfrage nennt die Anzahl der Messpunkte.
 
 **Sicherung im Browser:** Messpunkte und Tests werden alle 5 Sekunden im Browser gespeichert (IndexedDB) und beim nächsten Öffnen der Seite automatisch wiederhergestellt – auch nach Neuladen, Absturz oder Schließen. Verloren gehen höchstens die letzten Sekunden.
 
@@ -180,7 +184,7 @@ Ist *Testrahmen erfassen* aktiv, wird jeder Test ein eigener Eintrag. Wähle ihn
 
 - Das Diagramm zeigt den ganzen Test mit Vor- und Nachlauf. Die x-Achse zählt ab Teststart (−30s … +1h05), Start und Ende sind gestrichelt markiert.
 - Darunter stehen die **Kenndaten**: Start, Ende, Dauer (bei Pausen auch die Zeit mit Last), Grund für das Ende, Modus und Sollwert, Abschaltspannung und Zeitlimit, **Kapazität und Energie**, Spannung (Ruhe → Start → Ende), Erholung nach dem Nachlauf, Höchsttemperaturen, OTP-Pausen und ob die Zähler genullt wurden.
-- Den **Namen** kannst du dort nachträglich ändern; der **Mülleimer** löscht den Test (die Messdaten bleiben in der Aufzeichnung).
+- Den **Namen** kannst du dort nachträglich ändern. Zum Löschen den Test auswählen und den **Mülleimer** bei *Aufzeichnung* klicken.
 - **CSV** und **PNG** exportieren dann nur diesen Test, z. B. `dl24p_test3-Akku-18650-3_….csv`.
 
 ## Geräteeinstellungen

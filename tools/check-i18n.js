@@ -67,6 +67,7 @@ const used = new Set();
 const dynamicPrefixes = new Set();
 for (const m of html.matchAll(/data-i18n(?:-[a-z-]+)?="([\w.]+)"/g)) used.add(m[1]);
 for (const m of js.matchAll(/\bt[r]?\(\s*'([\w.]+)'/g)) used.add(m[1]);
+for (const m of js.matchAll(/\bR\(\s*'([\w.]+)'/g)) used.add(m[1]); // Gründe für das Testende
 for (const m of js.matchAll(/\?\s*'([a-z]+\.[\w.]+)'\s*:\s*'([a-z]+\.[\w.]+)'/g)) { used.add(m[1]); used.add(m[2]); }
 for (const m of js.matchAll(/labelKey:\s*'([\w.]+)'/g)) used.add(m[1]);
 for (const m of js.matchAll(/setStatus\([^,]*,\s*'([\w.]+)'/g)) used.add(m[1]);
