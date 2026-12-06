@@ -1,0 +1,23 @@
+# Herstellersoftware BW150 (fremde, proprietäre Dateien – nicht weitergeben)
+02-BW150_PC_Application_V1.0.5/
+
+# USB-Mitschnitte (Rohdaten der Protokollanalyse)
+*.pcapng
+*.pcap
+
+# Lokale Einstellungen von Werkzeugen
+.claude/
+.vscode/
+.idea/
+
+# Exporte aus der Konsole
+dl24p_*.csv
+dl24p_*.png
+
+# Betriebssystem
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Node (falls Werkzeuge mit Abhängigkeiten dazukommen)
+node_modules/

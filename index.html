@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DL24P Konsole</title>
+  <meta name="author" content="BeKroNet IT-Service">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Icons (eigene, einfache Linien-Icons) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <!-- Logo BeKroNet IT-Service (von bekronet.de, auf 72 px Höhe verkleinert) -->
+    <symbol id="logo-bekronet" viewBox="0 0 236 72"><image width="236" height="72" href="data:image/png;base64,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"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="brand">
+      <span class="status-dot" id="statusDot"></span>
+      <div>
+        <h1><span data-i18n="top.title">DL24P Konsole</span></h1>
+        <div class="status-text" id="statusText"></div>
+      </div>
+    </div>
+    <a class="header-logo" href="https://bekronet.de" target="_blank" rel="noopener" data-i18n-title="footer.visit"><svg class="logo" viewBox="0 0 236 72" role="img" aria-label="BeKroNet"><use href="#logo-bekronet"/></svg></a>
+    <div class="topbar-actions">
+      <button id="btnConnect" class="primary" data-i18n="top.connect">Per USB verbinden</button>
+      <button id="btnDisconnect" hidden data-i18n="top.disconnect">Trennen</button>
+      <button id="btnDemo" class="ghost" data-i18n="top.demo" data-i18n-title="top.demoTitle">Demo</button>
+      <select id="uiLang" class="lang-select" data-i18n-title="top.language" data-i18n-aria-label="top.language"></select>
+    </div>
+  </header>
+
+  <div class="banner" id="hidWarning" hidden data-i18n="top.noHid"></div>
+
+  <main>
+    <!-- Messwerte -->
+    <section class="metrics" id="metrics">
+      <div class="mgroup main">
+        <h3 data-i18n="metrics.electrical">Elektrisch</h3>
+        <div class="mrow" data-key="voltage"><span class="label" data-i18n="metrics.voltage">Spannung</span><span class="value" id="mVoltage">–</span><span class="unit">V</span></div>
+        <div class="mrow" data-key="current"><span class="label" data-i18n="metrics.current">Strom</span><span class="value" id="mCurrent">–</span><span class="unit">A</span></div>
+        <div class="mrow" data-key="power"><span class="label" data-i18n="metrics.power">Leistung</span><span class="value" id="mPower">–</span><span class="unit">W</span></div>
+      </div>
+      <div class="mgroup">
+        <h3 data-i18n="metrics.test">Test</h3>
+        <div class="mrow" data-key="capacity"><span class="label" data-i18n="metrics.capacity">Kapazität</span><span class="value" id="mCapacity">–</span><span class="unit">mAh</span></div>
+        <div class="mrow" data-key="energy"><span class="label" data-i18n="metrics.energy">Energie</span><span class="value" id="mEnergy">–</span><span class="unit">Wh</span></div>
+        <div class="mrow" data-key="resistance"><span class="label" data-i18n="metrics.resistance">Widerstand</span><span class="value" id="mResistance">–</span><span class="unit">Ω</span></div>
+        <div class="mfoot"><button id="btnZeroData" class="ctl icon-btn" data-i18n-title="metrics.zeroDataTitle" data-i18n-aria-label="metrics.zeroData"><svg class="icon"><use href="#i-trash"/></svg></button></div>
+      </div>
+      <div class="mgroup">
+        <h3 data-i18n="metrics.temps">Temperaturen</h3>
+        <div class="mrow" data-key="tempMos"><span class="label">MOS</span><span class="value" id="mTempMos">–</span><span class="unit">°C</span></div>
+        <div class="mrow" data-key="tempEts"><span class="label">EXT</span><span class="value" id="mTempEts">–</span><span class="unit">°C</span></div>
+        <div class="mrow" data-key="tempCpu"><span class="label">CPU</span><span class="value" id="mTempCpu">–</span><span class="unit">°C</span></div>
+      </div>
+      <div class="mgroup">
+        <h3 data-i18n="metrics.status">Status</h3>
+        <div class="mrow" id="rowLoad"><span class="label" data-i18n="metrics.load">Last</span><span class="value" id="mLoad">–</span><span class="unit"></span></div>
+        <div class="mrow" id="rowRuntime"><span class="label" data-i18n="metrics.runtime" data-i18n-title="metrics.runtimeTitle">Laufzeit</span><span class="value" id="mRuntime">–</span><span class="unit"></span></div>
+        <div class="mrow state-pause" id="rowPause" hidden><span class="label" data-i18n="metrics.pauses" data-i18n-title="metrics.pausesTitle">Pausen</span><span class="value" id="mPause">–</span><span class="unit"></span></div>
+        <div class="mrow" id="rowLimit"><span class="label" id="mLimitLabel" data-i18n-title="metrics.limitTitle">Zeitlimit</span><span class="value" id="mLimit">–</span><span class="unit"></span></div>
+        <div class="mrow" data-key="fan"><span class="label" data-i18n="metrics.fan">Lüfter</span><span class="value" id="mFan">–</span><span class="unit">RPM</span></div>
+      </div>
+    </section>
+
+    <!-- Diagramm -->
+    <section class="card chart-card">
+      <div class="card-head">
+        <h2 data-i18n="chart.title">Verlauf &amp; Aufzeichnung</h2>
+        <span class="pill" id="recCount"></span>
+      </div>
+      <div class="toolbar">
+        <div class="tgroup">
+          <span class="tlabel" data-i18n="chart.view">Anzeige</span>
+          <label><span data-i18n="chart.source">Daten</span> <select id="chartSource"></select></label>
+          <label><span data-i18n="chart.left">Links</span> <select id="chartLeft"></select></label>
+          <label><span data-i18n="chart.right">Rechts</span> <select id="chartRight"></select></label>
+          <label><span data-i18n="chart.window">Fenster</span>
+            <select id="chartWindow">
+              <option value="60">1 min</option>
+              <option value="300" selected>5 min</option>
+              <option value="600">10 min</option>
+              <option value="900">15 min</option>
+              <option value="1800">30 min</option>
+              <option value="3600">1 h</option>
+              <option value="7200">2 h</option>
+              <option value="0" data-i18n="chart.all">Alles</option>
+            </select>
+          </label>
+        </div>
+        <div class="tgroup">
+          <span class="tlabel" data-i18n="chart.recording">Aufzeichnung</span>
+          <label><span data-i18n="chart.interval">Intervall</span>
+            <select id="pollInterval">
+              <option value="250" data-i18n="chart.sec025">0,25 s</option>
+              <option value="500" data-i18n="chart.sec05">0,5 s</option>
+              <option value="1000" selected>1 s</option>
+              <option value="2000">2 s</option>
+              <option value="5000">5 s</option>
+              <option value="10000">10 s</option>
+              <option value="30000">30 s</option>
+              <option value="60000">60 s</option>
+            </select>
+          </label>
+          <button id="btnPause" class="icon-btn" aria-pressed="false"><svg class="icon"><use href="#i-pause"/></svg></button>
+          <button id="btnClear" class="icon-btn" data-i18n-title="chart.clearTitle" data-i18n-aria-label="chart.clear"><svg class="icon"><use href="#i-trash"/></svg></button>
+        </div>
+        <div class="tgroup">
+          <span class="tlabel" data-i18n="chart.export">Export</span>
+          <button id="btnExport">CSV</button>
+          <button id="btnChartPng">PNG</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart"></canvas>
+        <div class="legend" id="chartLegend"></div>
+        <div class="chart-tip" id="chartTip" hidden></div>
+      </div>
+      <!-- Kenndaten des im Verlauf gewählten Tests -->
+      <div class="test-info" id="testInfo" hidden>
+        <div class="test-info-head">
+          <label class="test-name"><span data-i18n="test.name">Name</span> <input type="text" id="testInfoName" maxlength="60" data-i18n-placeholder="test.namePlaceholder"></label>
+          <span class="pill" id="testInfoState"></span>
+          <span class="spacer"></span>
+          <button id="btnTestDelete" class="icon-btn" data-i18n-title="test.delete" data-i18n-aria-label="test.delete"><svg class="icon"><use href="#i-trash"/></svg></button>
+        </div>
+        <dl class="test-facts" id="testFacts"></dl>
+      </div>
+    </section>
+
+    <!-- Steuerung -->
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="control.title">Steuerung</h2>
+        <div class="row">
+          <button id="btnToggle" class="ctl primary toggle icon-btn"><svg class="icon"><use href="#i-play"/></svg></button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" id="modeTabs">
+        <button role="tab" class="tab" data-mode="0" disabled data-i18n-title="control.modeCC">CC<span data-i18n="control.modeCC">Konstantstrom</span></button>
+        <button role="tab" class="tab" data-mode="1" disabled data-i18n-title="control.modeCV">CV<span data-i18n="control.modeCV">Konstantspannung</span></button>
+        <button role="tab" class="tab" data-mode="2" disabled data-i18n-title="control.modeCR">CR<span data-i18n="control.modeCR">Konstantwiderstand</span></button>
+        <button role="tab" class="tab" data-mode="3" disabled data-i18n-title="control.modeCP">CP<span data-i18n="control.modeCP">Konstantleistung</span></button>
+      </div>
+      <p class="hint tab-hint" id="tabHint"></p>
+      <div class="control-row">
+        <div class="setting setpoint">
+          <label for="inSet" class="cap" id="setLabel" data-i18n="control.setpoint">Sollwert</label>
+          <input type="number" id="inSet" class="setting-input" step="0.001" min="0" value="0.100">
+          <span class="dev"><span data-i18n="control.device">Gerät</span> <b id="curSet">–</b></span>
+          <span class="hint field-hint" id="setLimit"></span>
+          <span class="hint field-hint" data-i18n="control.perMode">je Modus getrennt gespeichert</span>
+        </div>
+        <div class="stops">
+          <div class="cap"><span data-i18n="control.stops">Abbruchbedingungen</span> <span class="legend-note" data-i18n="control.stopsNote">gelten für alle Modi</span></div>
+          <div class="stops-fields">
+            <div class="setting" id="cutSetting">
+              <label for="inCut" data-i18n="control.cutoffLabel">Abschaltspannung (V)</label>
+              <input type="number" id="inCut" class="setting-input" step="0.01" min="0" max="200" value="1.80">
+              <span class="dev"><span data-i18n="control.device">Gerät</span> <b id="curCut">–</b></span>
+              <span class="hint field-hint" id="cutHint" data-i18n="control.cutHint">Test endet, wenn die Spannung darunter fällt.</span>
+            </div>
+            <div class="setting">
+              <label for="inHour" data-i18n="control.time">Entladezeit</label>
+              <div class="inline">
+                <span class="unit-input"><input type="number" id="inHour" class="setting-input" min="0" max="99" step="1" value="0" data-i18n-aria-label="control.hours"><span>h</span></span>
+                <span class="unit-input"><input type="number" id="inMin" class="setting-input" min="0" step="1" value="0" data-i18n-aria-label="control.minutes"><span>min</span></span>
+              </div>
+              <div class="chips" id="timePresets" role="group" data-i18n-aria-label="control.presets">
+                <button type="button" class="chip" data-min="0" data-i18n="control.presetOff">Aus</button>
+                <button type="button" class="chip" data-min="30">30 min</button>
+                <button type="button" class="chip" data-min="60">1 h</button>
+                <button type="button" class="chip" data-min="120">2 h</button>
+                <button type="button" class="chip" data-min="240">4 h</button>
+                <button type="button" class="chip" data-min="480">8 h</button>
+              </div>
+              <span class="dev"><span data-i18n="control.device">Gerät</span> <b id="curTime">–</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="test-opts">
+        <div class="cap"><span data-i18n="test.title">Test</span> <span class="legend-note" data-i18n="test.note">nur in dieser Konsole, sofort übernommen</span></div>
+        <div class="test-opts-fields">
+          <div class="setting">
+            <label for="testName" data-i18n="test.nameOptional">Name (optional)</label>
+            <input type="text" id="testName" maxlength="60" data-i18n-placeholder="test.namePlaceholder">
+          </div>
+          <div class="setting">
+            <label><input type="checkbox" id="optZero"> <span data-i18n="test.zero">Zähler bei Teststart nullen</span></label>
+            <span class="hint field-hint" data-i18n="test.zeroHint">mAh und Wh am Gerät auf 0 setzen, dann starten</span>
+          </div>
+          <div class="setting">
+            <label><input type="checkbox" id="optCapture" checked> <span data-i18n="test.capture">Testrahmen erfassen</span></label>
+            <div class="inline" id="rollFields">
+              <label><span data-i18n="test.pre">Vorlauf</span> <span class="unit-input"><input type="number" id="preRoll" min="0" max="600" step="5" value="30"><span>s</span></span></label>
+              <label><span data-i18n="test.post">Nachlauf</span> <span class="unit-input"><input type="number" id="postRoll" min="0" max="600" step="5" value="60"><span>s</span></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row save-row">
+        <button id="btnSave" class="primary icon-btn" disabled data-i18n-title="control.save" data-i18n-aria-label="control.save"><svg class="icon"><use href="#i-save"/></svg></button>
+        <button id="btnRevert" class="icon-btn" disabled data-i18n-title="control.revert" data-i18n-aria-label="control.revert"><svg class="icon"><use href="#i-undo"/></svg></button>
+        <span class="hint" id="saveHint" style="margin:0"></span>
+      </div>
+      <p class="hint" style="margin-top:1rem" data-i18n="control.hint"></p>
+    </section>
+
+    <!-- Geräteeinstellungen -->
+    <section class="card collapsible collapsed" id="cardDevice">
+      <div class="card-head">
+        <h2><button type="button" class="collapse-btn" aria-expanded="false"><svg class="icon chevron"><use href="#i-chevron"/></svg><span data-i18n="dv.title">Geräteeinstellungen</span></button></h2>
+      </div>
+      <div class="device-grid">
+        <div class="dv-group">
+          <h3 data-i18n="dv.display">Anzeige</h3>
+          <dl>
+            <dt><span data-i18n="dv.language">Sprache</span> <small>(01)</small></dt>
+            <dd>
+              <input type="hidden" id="dvLanguage" class="dv-input">
+              <span class="chips" id="dvLanguageChips" role="group" data-i18n-aria-label="dv.language">
+                <button type="button" class="chip" data-value="1" data-i18n="dv.chinese">Chinesisch</button>
+                <button type="button" class="chip" data-value="3" data-i18n="dv.english">Englisch</button>
+              </span>
+            </dd>
+            <dt><label for="dvBright"><span data-i18n="dv.brightness">Display-Helligkeit</span> <small>(02)</small></label></dt>
+            <dd class="range"><input type="range" id="dvBright" class="dv-input" min="1" max="9" step="1"><output id="dvBrightOut">–</output></dd>
+            <dt><label for="dvStandbyBright"><span data-i18n="dv.standbyBrightness">Standby-Helligkeit</span> <small>(03)</small></label></dt>
+            <dd class="range"><input type="range" id="dvStandbyBright" class="dv-input" min="1" max="9" step="1"><output id="dvStandbyBrightOut">–</output></dd>
+            <dt><label for="dvStandbyTime"><span data-i18n="dv.standbyTime">Standby nach</span> <small>(04)</small></label></dt>
+            <dd class="range"><input type="range" id="dvStandbyTime" class="dv-input" min="10" max="60" step="1"><output id="dvStandbyTimeOut">–</output></dd>
+          </dl>
+        </div>
+        <div class="dv-group">
+          <h3 data-i18n="dv.protection">Schutzgrenzen</h3>
+          <dl>
+            <dt><label for="dvOverPower">Over Power</label></dt>
+            <dd><span class="unit-input"><input type="number" id="dvOverPower" class="dv-input" min="1" max="250" step="1"><span>W</span></span></dd>
+            <dt><label for="dvOverTempExt">Over Ext. Temp (EXT)</label></dt>
+            <dd><span class="unit-input"><input type="number" id="dvOverTempExt" class="dv-input" min="1" max="100" step="1"><span>°C</span></span></dd>
+            <dt><label for="dvOverTempMos">Over Temp MOS</label></dt>
+            <dd><span class="unit-input"><input type="number" id="dvOverTempMos" class="dv-input" min="1" max="100" step="1"><span>°C</span></span></dd>
+          </dl>
+        </div>
+        <div class="dv-group">
+          <h3 data-i18n="dv.calibration">Kalibrierfaktoren</h3>
+          <dl>
+            <dt><label for="dvCalV"><span data-i18n="dv.calVoltage">Spannung</span> <small>(06)</small></label></dt>
+            <dd><input type="number" id="dvCalV" class="dv-input cal-input" min="0.8" max="1.2" step="0.0001"></dd>
+            <dt><label for="dvCalI"><span data-i18n="dv.calCurrent">Strom</span> <small>(07)</small></label></dt>
+            <dd><input type="number" id="dvCalI" class="dv-input cal-input" min="0.8" max="1.2" step="0.0001"></dd>
+            <dt><label for="dvCalT"><span data-i18n="dv.calTemp">Ext. Temperatur</span> <small>(08)</small></label></dt>
+            <dd><input type="number" id="dvCalT" class="dv-input cal-input" min="0.8" max="1.2" step="0.0001"></dd>
+          </dl>
+          <div class="zero-row">
+            <button id="btnZeroNoLoad" class="ctl" data-i18n="dv.zeroNoLoad">Strom-Nullabgleich</button>
+            <span class="hint field-hint" data-i18n="dv.zeroNoLoadHint">nur ohne Last und ohne angeschlossene Quelle</span>
+          </div>
+        </div>
+      </div>
+      <div class="row save-row">
+        <button id="btnDvSave" class="primary icon-btn" disabled data-i18n-title="control.save" data-i18n-aria-label="control.save"><svg class="icon"><use href="#i-save"/></svg></button>
+        <button id="btnDvRevert" class="icon-btn" disabled data-i18n-title="control.revert" data-i18n-aria-label="control.revert"><svg class="icon"><use href="#i-undo"/></svg></button>
+        <span class="hint" id="dvSaveHint" style="margin:0"></span>
+      </div>
+      <p class="hint" style="margin:.75rem 0 0"><span data-i18n="dv.hint"></span> <span data-i18n="dv.unassigned"></span> <span id="dvUnknown">–</span>.</p>
+    </section>
+
+    <!-- Experten -->
+    <section class="card collapsible collapsed" id="cardExpert">
+      <div class="card-head">
+        <h2><button type="button" class="collapse-btn" aria-expanded="false"><svg class="icon chevron"><use href="#i-chevron"/></svg><span data-i18n="expert.title">Experten</span></button></h2>
+      </div>
+      <div class="form-row">
+        <label><span data-i18n="expert.charge"></span> <span class="tag" data-i18n="expert.experimental">experimentell</span></label>
+        <div class="charge-grid">
+          <div class="setting">
+            <span class="unit-input"><input type="number" id="inFullU" step="0.1" min="0" value="36" aria-label="C_Cutoff Volt"><span>V</span></span>
+            <span class="dev"><span data-i18n="control.device">Gerät</span> <b id="curFullU">–</b></span>
+          </div>
+          <button id="btnFullU" class="ctl" data-i18n="expert.setU">Spannung setzen</button>
+          <div class="setting">
+            <span class="unit-input"><input type="number" id="inFullI" step="0.01" min="0" value="0.05" aria-label="C_Cutoff Amp"><span>A</span></span>
+            <span class="dev"><span data-i18n="control.device">Gerät</span> <b id="curFullI">–</b></span>
+          </div>
+          <button id="btnFullI" class="ctl" data-i18n="expert.setI">Strom setzen</button>
+        </div>
+        <span class="hint field-hint" data-i18n="expert.chargeHint"></span>
+      </div>
+      <div class="form-row">
+        <label for="txHex" data-i18n="expert.raw">Rohdaten senden (wird auf 64 Byte aufgefüllt)</label>
+        <div class="inline">
+          <input type="text" id="txHex" class="mono grow" value="55 05 01 05 0B 00 8C EE FF">
+          <button id="btnTx" class="ctl" data-i18n="expert.send">Senden</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label><input type="checkbox" id="optInit"> <span data-i18n="expert.init">Beim Verbinden Startsequenz wie BW150 senden</span></label>
+      </div>
+    </section>
+
+    <!-- Log -->
+    <section class="card collapsible collapsed" id="cardLog">
+      <div class="card-head">
+        <h2><button type="button" class="collapse-btn" aria-expanded="false"><svg class="icon chevron"><use href="#i-chevron"/></svg><span data-i18n="logcard.title">Protokoll</span></button></h2>
+        <span class="pill log-badge" id="logBadge" hidden></span>
+        <div class="row">
+          <label><input type="checkbox" id="optLogRx"> <span data-i18n="logcard.logRx">Alle Antworten loggen</span></label>
+          <button id="btnLogCopy" class="ghost" data-i18n="logcard.copy">Kopieren</button>
+          <button id="btnLogClear" class="ghost" data-i18n="logcard.clear">Leeren</button>
+        </div>
+      </div>
+      <div class="log mono" id="log"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-author">
+      <a class="footer-logo" href="https://bekronet.de" target="_blank" rel="noopener" data-i18n-title="footer.visit"><svg class="logo" viewBox="0 0 236 72" role="img" aria-label="BeKroNet"><use href="#logo-bekronet"/></svg></a>
+      <div class="footer-lines">
+        <span>BeKroNet IT-Service</span>
+        <a href="https://bekronet.de" target="_blank" rel="noopener"><span data-i18n="footer.contact">Kontakt und Lizenzanfragen</span>: bekronet.de</a>
+      </div>
+    </div>
+    <div class="footer-lines footer-info">
+      <span>Atorch DL24P · USB-HID 0483:5750 · WebHID (Chrome/Edge)</span>
+      <span data-i18n="footer.license">Nicht-kommerziell frei nutzbar (PolyForm Noncommercial 1.0.0)</span>
+    </div>
+  </footer>
+
+  <script src="i18n/i18n.js"></script>
+  <script src="i18n/de.js"></script>
+  <script src="i18n/en.js"></script>
+  <script src="protocol.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
