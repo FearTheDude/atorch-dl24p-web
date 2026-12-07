@@ -7,6 +7,8 @@ Sie zeigt alle Messwerte live an, zeichnet sie auf und stellt das Gerät ein –
 
 Die Oberfläche gibt es auf **Deutsch** und **Englisch** (Auswahl oben rechts).
 
+**Online starten:** [fearthedude.github.io/atorch-dl24p-web](https://fearthedude.github.io/atorch-dl24p-web/) – in Chrome oder Edge öffnen, Last per USB anschließen, fertig.
+
 ![DL24P Konsole mit verbundenem DL24 während eines Entladetests: Live-Werte, Verlauf von Spannung und MOS-Temperatur, Steuerung](docs/screenshot-de.png)
 
 ---
@@ -39,15 +41,17 @@ Die Oberfläche gibt es auf **Deutsch** und **Englisch** (Auswahl oben rechts).
 |---|---|
 | **Gerät** | Atorch DL24P mit USB-Anschluss (meldet sich als USB-HID 0483:5750) |
 | **Browser** | **Google Chrome** oder **Microsoft Edge** am Desktop (Windows, macOS, Linux). Firefox und Safari unterstützen WebHID nicht ([Browser-Unterstützung für WebHID](https://caniuse.com/webhid)). |
-| **Software** | Keine. BW150 wird nicht benötigt und muss während der Nutzung **geschlossen** sein. |
+| **Software** | Keine – die Konsole läuft [online](https://fearthedude.github.io/atorch-dl24p-web/) oder aus dem heruntergeladenen Projektordner. BW150 wird nicht benötigt und muss während der Nutzung **geschlossen** sein. |
 
-Alle Daten bleiben auf deinem Rechner (gespeichert im Browser). Die Seite sendet nichts ins Internet.
+Alle Daten bleiben auf deinem Rechner (gespeichert im Browser). Die Seite sendet nichts ins Internet – auch nicht, wenn du sie online über GitHub Pages öffnest.
 
 ## Starten
 
-**Variante A – per Doppelklick:** `index.html` im Explorer doppelklicken. Öffnet sich ein anderer Browser, `index.html` mit der rechten Maustaste → *Öffnen mit* → Chrome oder Edge.
+**Variante A – online:** [https://fearthedude.github.io/atorch-dl24p-web/](https://fearthedude.github.io/atorch-dl24p-web/) in Chrome oder Edge öffnen. Nichts herunterladen, nichts installieren; Updates sind automatisch dabei.
 
-**Variante B – über einen lokalen Webserver** (falls dein Browser WebHID für lokale Dateien sperrt):
+**Variante B – per Doppelklick:** Projekt herunterladen (auf GitHub *Code* → *Download ZIP*), entpacken und `index.html` im Explorer doppelklicken. Öffnet sich ein anderer Browser, `index.html` mit der rechten Maustaste → *Öffnen mit* → Chrome oder Edge.
+
+**Variante C – über einen lokalen Webserver** (falls dein Browser WebHID für lokale Dateien sperrt):
 
 ```powershell
 python -m http.server 8024 --bind 127.0.0.1
@@ -173,7 +177,7 @@ Die Aufzeichnung läuft immer mit, auch zwischen den Tests. Tests sind Abschnitt
 - Lief beim Schließen ein Test und meldet das Gerät nach dem Wiederöffnen noch Last EIN (oder eine Übertemperatur-Pause), wird der **Test fortgesetzt**; die Lücke steht im Protokoll. Ist die Last inzwischen aus, wird der Test mit Grund „unbekannt (Konsole war geschlossen)“ abgeschlossen.
 - Während ein Test läuft, fragt der Browser beim Schließen oder Neuladen nach.
 - Gelöscht wird die Sicherung nur mit dem **Mülleimer**. In einem Inkognito-Fenster ist sie beim Schließen weg.
-- Die Sicherung ist an den Browser und die Adresse gebunden: `index.html` per Doppelklick und `http://localhost:8024` haben getrennte Sicherungen.
+- Die Sicherung ist an den Browser und die Adresse gebunden: die Online-Seite, `index.html` per Doppelklick und `http://localhost:8024` haben jeweils getrennte Sicherungen.
 
 **Im Hintergrund:** Die Abfragen laufen über einen eigenen Taktgeber (Web Worker), damit Chrome sie in einem minimierten oder verdeckten Fenster nicht drosselt. Schläft der PC ein, endet aber die USB-Verbindung – bei langen Tests den Energiesparmodus abschalten. Die Last selbst misst weiter; im Verlauf fehlt dann nur der Abschnitt.
 

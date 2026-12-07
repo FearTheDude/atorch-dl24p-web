@@ -7,6 +7,8 @@ It shows all measurements live, records them and configures the device – no in
 
 The interface is available in **German** and **English** (selector in the top right corner).
 
+**Run online:** [fearthedude.github.io/atorch-dl24p-web](https://fearthedude.github.io/atorch-dl24p-web/) – open it in Chrome or Edge, connect the load via USB, done.
+
 ![DL24P Console connected to a DL24 during a discharge test: live readings, voltage and MOS temperature history, controls](docs/screenshot.png)
 
 ---
@@ -39,15 +41,17 @@ The interface is available in **German** and **English** (selector in the top ri
 |---|---|
 | **Device** | Atorch DL24P with USB port (identifies as USB HID 0483:5750) |
 | **Browser** | **Google Chrome** or **Microsoft Edge** on a desktop computer (Windows, macOS, Linux). Firefox and Safari do not support WebHID ([browser support for WebHID](https://caniuse.com/webhid)). |
-| **Software** | None. BW150 is not needed and must be **closed** while using the console. |
+| **Software** | None – the console runs [online](https://fearthedude.github.io/atorch-dl24p-web/) or from the downloaded project folder. BW150 is not needed and must be **closed** while using the console. |
 
-All data stays on your computer (saved in the browser). The page does not send anything to the internet.
+All data stays on your computer (saved in the browser). The page does not send anything to the internet – not even when you open it online via GitHub Pages.
 
 ## Starting
 
-**Option A – double-click:** double-click `index.html` in your file manager. If it opens in a different browser, right-click `index.html` → *Open with* → Chrome or Edge.
+**Option A – online:** open [https://fearthedude.github.io/atorch-dl24p-web/](https://fearthedude.github.io/atorch-dl24p-web/) in Chrome or Edge. Nothing to download or install; updates are included automatically.
 
-**Option B – local web server** (if your browser blocks WebHID for local files):
+**Option B – double-click:** download the project (on GitHub *Code* → *Download ZIP*), unzip it and double-click `index.html` in your file manager. If it opens in a different browser, right-click `index.html` → *Open with* → Chrome or Edge.
+
+**Option C – local web server** (if your browser blocks WebHID for local files):
 
 ```powershell
 python -m http.server 8024 --bind 127.0.0.1
@@ -173,7 +177,7 @@ Recording always runs, also between tests. Tests are sections within it.
 - If a test was running when the page was closed and the device still reports load ON (or an over-temperature pause) after reopening, the **test is resumed**; the gap is noted in the log. If the load is off by then, the test is closed with the reason "unknown (console was closed)".
 - While a test is running, the browser asks before closing or reloading.
 - The saved data is only deleted with the **trash can**. In an incognito window it is gone when the window is closed.
-- The saved data belongs to the browser and the address: `index.html` opened by double-click and `http://localhost:8024` keep separate data.
+- The saved data belongs to the browser and the address: the online page, `index.html` opened by double-click and `http://localhost:8024` each keep separate data.
 
 **In the background:** polling runs on its own timer (Web Worker) so Chrome does not throttle it in a minimized or hidden window. If the PC goes to sleep, however, the USB connection ends – turn off sleep mode for long tests. The load itself keeps measuring; only that section is missing from the history.
 
